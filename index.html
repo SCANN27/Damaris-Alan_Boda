@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Boda - Damaris y Alan</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Lora', serif; display: flex; justify-content: center; align-items: center;
+            min-height: 100vh; overflow: hidden; position: relative;
+            /* Fondo base claro y neutro para resaltar las hojas */
+            background: radial-gradient(circle at 50% 50%, #ffffff 0%, #f4f6f0 60%, #e6ebe0 100%);
+            
+            /* SI PREFIERES USAR LA IMAGEN QUE SUBISTE (fondo.png), BORRA EL "/*" DE LA LÍNEA DE ABAJO: */
+            /* background-image: url('fondo.png'); background-size: cover; background-position: center; */
+        }
+        
+        body::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJub25lIiBzdHJva2U9IiNlMGU1ZTAiIHN0cm9rZS13aWR0aD0iMC41IiAvPjwvc3ZnPg==');
+            opacity: 0.25; pointer-events: none; z-index: 1;
+        }
+
+        /* FONDO DE HOJAS DE ÁRBOLES (SVG) */
+        #green-leaves-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2; pointer-events: none; opacity: 0.9;
+        }
+
+        /* LUCIÉRNAGAS (DESTELLOS SUAVES) */
+        #sparkles-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2; pointer-events: none; overflow: hidden;
+        }
+        .sparkle {
+            position: absolute; border-radius: 50%;
+            background: radial-gradient(circle, #fff 0%, #e0f2cb 40%, rgba(224, 242, 203, 0) 80%);
+            animation: twinkle linear forwards;
+            filter: drop-shadow(0 0 5px #e0f2cb);
+        }
+        @keyframes twinkle {
+            0% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 1; transform: scale(1.5); }
+            100% { opacity: 0; transform: scale(0.5); }
+        }
+
+        /* CORAZONES VERDES CAYENDO */
+        #leaves-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 3; pointer-events: none; overflow: hidden;
+        }
+        .heart {
+            position: absolute; width: 15px; height: 15px; background-color: #7ea887;
+            transform: rotate(-45deg); animation: fall linear forwards;
+            filter: drop-shadow(0px 3px 4px rgba(56, 102, 65, 0.2)); opacity: 0.85;
+        }
+        .heart::before, .heart::after {
+            content: ""; position: absolute; width: 15px; height: 15px; background-color: #7ea887; border-radius: 50%;
+        }
+        .heart::before { top: -7.5px; left: 0; }
+        .heart::after { left: 7.5px; top: 0; }
+        @keyframes fall {
+            0% { top: -10%; transform: translateX(0) rotate(-45deg) scale(var(--scale, 1)); opacity: 0; }
+            10% { opacity: 0.85; }
+            50% { transform: translateX(30px) rotate(-20deg) scale(var(--scale, 1)); }
+            100% { top: 110%; transform: translateX(-30px) rotate(-70deg) scale(var(--scale, 1)); opacity: 0; }
+        }
+
+        /* BOTÓN DE MÚSICA FLOTANTE (FIJADO PARA NO ROMPER PANTALLA EN CELULARES) */
+        #music-btn {
+            position: fixed; top: 20px; right: 20px; z-index: 50;
+            background: rgba(255, 255, 255, 0.9); border: 1px solid #7ea887;
+            border-radius: 50%; width: 45px; height: 45px;
+            font-size: 1.2rem; cursor: pointer; display: none; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: all 0.3s ease;
+        }
+        #music-btn:hover { background: #fff; transform: scale(1.1); }
+
+        /* =========================================
+           1. EL SOBRE VERDE MUSGO
+           ========================================= */
+        #envelope-screen {
+            position: absolute; z-index: 20; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; width: 100%; height: 100vh;
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .envelope {
+            position: relative; width: 320px; height: 220px; 
+            background: #3a482b; /* Interior Verde Musgo Oscuro */
+            cursor: pointer; margin-top: 50px; border-radius: 4px;
+            box-shadow: 0 20px 40px rgba(45, 64, 38, 0.35); transition: transform 0.3s ease;
+        }
+        .envelope:hover { transform: translateY(-5px); }
+        
+        .envelope .flap {
+            position: absolute; top: 0; left: 0; width: 0; height: 0;
+            border-left: 160px solid transparent; border-right: 160px solid transparent;
+            border-top: 130px solid #6b824a; /* Solapa superior Verde Musgo Claro */
+            transform-origin: top; transition: transform 0.6s ease, z-index 0.2s;
+            z-index: 4; filter: drop-shadow(0px 3px 3px rgba(0,0,0,0.15));
+        }
+        .envelope .pocket {
+            position: absolute; bottom: 0; left: 0; width: 0; height: 0;
+            border-left: 160px solid #5d733e; border-right: 160px solid #5d733e; /* Lados */
+            border-bottom: 120px solid #526636; /* Base frontal */
+            border-top: 100px solid transparent;
+            z-index: 3; pointer-events: none; filter: drop-shadow(0px -2px 3px rgba(0,0,0,0.1));
+        }
+        
+        /* Sello de Cera Marfil */
+        .wax-seal {
+            position: absolute; top: 105px; left: 50%; transform: translateX(-50%);
+            width: 55px; height: 55px;
+            background: radial-gradient(circle at 30% 30%, #ffffff, #f4f1e1, #dcd5b8);
+            border-radius: 50%; z-index: 5;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3), inset 0 0 5px rgba(255,255,255,0.6), inset 0 0 10px rgba(180, 170, 140, 0.5);
+            display: flex; align-items: center; justify-content: center;
+            color: #3d4f2b; /* Letras verde oscuro */
+            font-family: 'Great Vibes', cursive; font-size: 1.5rem;
+            text-shadow: 1px 1px 1px rgba(255,255,255,0.8); border: 2px solid rgba(255,255,255,0.6);
+            pointer-events: none; transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .envelope .letter {
+            position: absolute; bottom: 10px; left: 15px; width: 290px; height: 190px;
+            background: #fff; border: 1px solid #d0e3d5; z-index: 2; padding: 20px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 5px; box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            transition: height 0.8s ease 0.4s, transform 0.8s ease 0.4s, z-index 0.2s 0.4s; overflow: hidden;
+        }
+        .letter-content { opacity: 0; text-align: center; transition: opacity 0.3s ease; width: 100%; }
+
+        #envelope-screen.open .envelope { cursor: default; transform: translateY(20px); }
+        #envelope-screen.open .flap { transform: rotateX(180deg); z-index: 1; }
+        #envelope-screen.open .wax-seal { opacity: 0; transform: translateX(-50%) scale(0.5); }
+        #envelope-screen.open .letter { height: 350px; transform: translateY(-10px); z-index: 5; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        #envelope-screen.open .letter-content { opacity: 1; transition: opacity 0.8s ease 0.9s; }
+
+        .pulse-text { margin-top: 50px; font-size: 1.1rem; color: #4e6230; animation: pulse 2s infinite; cursor: pointer; font-weight: 600; }
+        .btn-open-invitation {
+            background-color: #4e6230; color: white; border: none; padding: 12px 25px; border-radius: 25px;
+            font-family: 'Lora', serif; font-size: 0.95rem; cursor: pointer; margin-top: 25px; transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(78, 98, 48, 0.3);
+        }
+        .btn-open-invitation:hover { background-color: #3a482b; transform: translateY(-2px); box-shadow: 0 6px 15px rgba(78, 98, 48, 0.4); }
+
+        /* =========================================
+           2. TARJETA PRINCIPAL
+           ========================================= */
+        #main-invitation {
+            background: rgba(255, 255, 255, 0.96); border-radius: 20px; padding: 40px 30px; text-align: center;
+            box-shadow: 0 15px 40px rgba(56, 102, 65, 0.15); max-width: 500px; width: 85%;
+            z-index: 10; position: relative; border: 2px solid #a9c7b0; max-height: 85vh; overflow-y: auto;
+            display: none; opacity: 0; transform: scale(0.95); transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        #main-invitation.show-invitation { opacity: 1; transform: scale(1); }
+        h1, h2 { font-family: 'Playfair Display', serif; color: #386641; margin-bottom: 10px; }
+        h1 { font-size: 3.2rem; font-style: italic; }
+        h2 { font-size: 1.9rem; margin-bottom: 20px; }
+        p.subtitle { font-size: 1.15rem; color: #5a7d61; margin-bottom: 20px; }
+        .tabs { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab-btn { background: transparent; border: 1px solid #7ea887; padding: 8px 15px; border-radius: 25px; color: #386641; cursor: pointer; font-family: 'Lora', serif; transition: all 0.3s ease; }
+        .tab-btn.active, .tab-btn:hover { background: #4e6230; color: white; }
+        .tab-content { display: none; animation: fadeIn 0.5s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .details p { margin: 10px 0; font-size: 1.05rem; color: #2d3436; }
+        .countdown { display: flex; justify-content: center; gap: 12px; margin-top: 20px; margin-bottom: 20px;}
+        .time-box { background: #fff; border: 1px solid #7ea887; border-radius: 12px; padding: 10px; min-width: 65px; box-shadow: 0 4px 8px rgba(56, 102, 65, 0.1); }
+        .time-box span { display: block; font-size: 1.5rem; font-family: 'Playfair Display', serif; font-weight: 600; color: #386641; }
+        .time-box .label { font-size: 0.7rem; color: #5a7d61; text-transform: uppercase; margin-top: 5px; }
+        .map-container iframe { width: 100%; height: 250px; border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="musica_invitacion_boda.mpeg" type="audio/mpeg">
+        <source src="musica_invitacion_boda.mp3" type="audio/mpeg">
+    </audio>
+
+    <button id="music-btn" onclick="toggleMusic()">🔊</button>
+
+    <div id="green-leaves-bg">
+        <svg viewBox="0 0 1000 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+            <defs>
+                <linearGradient id="gl1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8FB996"/><stop offset="100%" stop-color="#415D43"/></linearGradient>
+                <linearGradient id="gl2" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#709775"/><stop offset="100%" stop-color="#2D4026"/></linearGradient>
+                <linearGradient id="gl3" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#A1CCA5"/><stop offset="100%" stop-color="#557C58"/></linearGradient>
+            </defs>
+            
+            <g transform="translate(-50, -50) scale(1.8)">
+                <path d="M0,0 Q100,20 200,80 T350,120" stroke="#4A3B32" stroke-width="2.5" fill="none" opacity="0.6"/>
+                <path d="M100,50 Q150,100 180,150" stroke="#4A3B32" stroke-width="1.5" fill="none" opacity="0.6"/>
+                <path d="M50,20 C30,30 40,70 60,60 C80,50 70,10 50,20Z" fill="url(#gl1)" opacity="0.9"/>
+                <path d="M120,40 C100,60 120,100 150,80 C180,60 140,20 120,40Z" fill="url(#gl2)" opacity="0.85"/>
+                <path d="M180,70 C160,90 180,130 210,110 C240,90 200,50 180,70Z" fill="url(#gl3)" opacity="0.9"/>
+                <path d="M80,80 C60,100 80,140 110,120 C140,100 100,60 80,80Z" fill="url(#gl1)" opacity="0.8"/>
+                <path d="M250,90 C230,110 250,150 280,130 C310,110 270,70 250,90Z" fill="url(#gl2)" opacity="0.85"/>
+            </g>
+            
+            <g transform="translate(1050, -50) scale(-1.8, 1.8)">
+                <path d="M0,0 Q100,20 200,80 T350,120" stroke="#4A3B32" stroke-width="2.5" fill="none" opacity="0.6"/>
+                <path d="M100,50 Q150,100 180,150" stroke="#4A3B32" stroke-width="1.5" fill="none" opacity="0.6"/>
+                <path d="M50,20 C30,30 40,70 60,60 C80,50 70,10 50,20Z" fill="url(#gl2)" opacity="0.9"/>
+                <path d="M120,40 C100,60 120,100 150,80 C180,60 140,20 120,40Z" fill="url(#gl3)" opacity="0.85"/>
+                <path d="M180,70 C160,90 180,130 210,110 C240,90 200,50 180,70Z" fill="url(#gl1)" opacity="0.9"/>
+                <path d="M80,80 C60,100 80,140 110,120 C140,100 100,60 80,80Z" fill="url(#gl2)" opacity="0.8"/>
+                <path d="M250,90 C230,110 250,150 280,130 C310,110 270,70 250,90Z" fill="url(#gl3)" opacity="0.85"/>
+            </g>
+            
+            <g transform="translate(-50, 850) scale(1.6, -1.6)">
+                <path d="M0,0 Q100,20 200,80" stroke="#4A3B32" stroke-width="2.5" fill="none" opacity="0.6"/>
+                <path d="M50,20 C30,30 40,70 60,60 C80,50 70,10 50,20Z" fill="url(#gl3)" opacity="0.9"/>
+                <path d="M120,40 C100,60 120,100 150,80 C180,60 140,20 120,40Z" fill="url(#gl1)" opacity="0.85"/>
+                <path d="M180,70 C160,90 180,130 210,110 C240,90 200,50 180,70Z" fill="url(#gl2)" opacity="0.9"/>
+            </g>
+            
+            <g transform="translate(1050, 850) scale(-1.6, -1.6)">
+                <path d="M0,0 Q100,20 200,80" stroke="#4A3B32" stroke-width="2.5" fill="none" opacity="0.6"/>
+                <path d="M50,20 C30,30 40,70 60,60 C80,50 70,10 50,20Z" fill="url(#gl1)" opacity="0.9"/>
+                <path d="M120,40 C100,60 120,100 150,80 C180,60 140,20 120,40Z" fill="url(#gl2)" opacity="0.85"/>
+                <path d="M180,70 C160,90 180,130 210,110 C240,90 200,50 180,70Z" fill="url(#gl3)" opacity="0.9"/>
+            </g>
+        </svg>
+    </div>
+
+    <div id="sparkles-container"></div>
+    <div id="leaves-container"></div>
+
+    <div id="envelope-screen">
+        <div class="envelope" onclick="openEnvelope()">
+            <div class="flap"></div>
+            <div class="wax-seal"><span>D&A</span></div>
+            <div class="letter">
+                <div class="letter-content">
+                    <svg style="width: 30px; height: 30px; margin: 0 auto 10px; display: block; fill: #4e6230;" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                    <p style="font-family: 'Playfair Display', serif; font-size: 1.25rem; color: #386641; font-style: italic; line-height: 1.5;">
+                        "El amor es paciente, es bondadoso. El amor todo lo disculpa, todo lo cree, todo lo espera, todo lo soporta."
+                    </p>
+                    <p style="font-size: 0.9rem; color: #5a7d61; margin-top: 10px; font-weight: 600;">1 Corintios 13:4-7</p>
+                    <button class="btn-open-invitation" onclick="showMainInvitation(event)">Abrir Invitación</button>
+                </div>
+            </div>
+            <div class="pocket"></div>
+        </div>
+        <p id="instruction-text" class="pulse-text" onclick="openEnvelope()">Toca el sello para abrir</p>
+    </div>
+
+    <div id="main-invitation">
+        <h1>Damaris & Alan</h1>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab('inicio')">Inicio</button>
+            <button class="tab-btn" onclick="openTab('ubicacion')">Ubicación</button>
+            <button class="tab-btn" onclick="openTab('dresscode')">Dress Code</button>
+        </div>
+        
+        <div id="inicio" class="tab-content active">
+            <p class="subtitle">¡Nos casamos y queremos celebrarlo contigo!</p>
+            <hr style="border: 0; height: 1px; background: #c0dcc0; margin: 15px 0;">
+            <div class="details">
+                <p><strong>Día:</strong> Sábado, 28 de Marzo de 2026</p>
+                <p><strong>Lugar:</strong> Quinta Family</p>
+                <p><strong>Hora:</strong> 18:00 hrs</p>
+            </div>
+            
+            <div class="countdown">
+                <div class="time-box"><span id="days">00</span><div class="label">Días</div></div>
+                <div class="time-box"><span id="hours">00</span><div class="label">Horas</div></div>
+                <div class="time-box"><span id="minutes">00</span><div class="label">Min</div></div>
+                <div class="time-box"><span id="seconds">00</span><div class="label">Seg</div></div>
+            </div>
+        </div>
+        
+        <div id="ubicacion" class="tab-content">
+            <h2>¿Cómo llegar?</h2>
+            <p style="margin-bottom: 15px; color: #5a7d61;">Te esperamos en <strong>Quinta Family</strong> para celebrar este gran día.</p>
+            <div class="map-container">
+                <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11478.429704054233!2d-57.528645260792146!3d-25.40329984015164!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x945dad67d82baf81%3A0xe745171b18b276d!2sQuinta%20Family!5e0!3m2!1ses!2spy!4v1771522732334!5m2!1ses!2spy" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+            </div>
+        </div>
+        
+        <div id="dresscode" class="tab-content">
+            <h2>Código de Vestimenta</h2>
+            <svg style="width: 50px; height: 50px; margin: 10px auto; display: block; fill: #386641;" viewBox="0 0 24 24">
+                <path d="M12 3c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-3 5c-1.1 0-2 .9-2 2v5h2v7h2v-7h2v7h2v-7h2v-5c0-1.1-.9-2-2-2H9z"/>
+            </svg>
+            <h3 style="color: #386641; font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 15px;">Elegante Casual</h3>
+            <p style="line-height: 1.6; color: #2d3436; margin-bottom: 10px;">Queremos que te sientas cómodo/a y luzcas increíble para disfrutar y bailar toda la noche.</p>
+            <p style="color: #5a7d61; font-size: 0.9rem; font-style: italic; margin-top: 15px;">* Se reserva el uso del color blanco exclusivamente para la novia.</p>
+        </div>
+    </div>
+
+    <script>
+        const audio = document.getElementById("bg-music");
+        const musicBtn = document.getElementById("music-btn");
+        let isPlaying = false;
+
+        function toggleMusic() {
+            if (isPlaying) { audio.pause(); musicBtn.innerHTML = "🔇"; } 
+            else { audio.play(); musicBtn.innerHTML = "🔊"; }
+            isPlaying = !isPlaying;
+        }
+
+        function openEnvelope() {
+            document.getElementById('envelope-screen').classList.add('open');
+            document.getElementById('instruction-text').style.opacity = '0';
+            
+            audio.play().then(() => {
+                isPlaying = true;
+                musicBtn.style.display = "block"; 
+            }).catch(e => {
+                musicBtn.style.display = "block";
+                musicBtn.innerHTML = "🔇";
+            });
+        }
+
+        function showMainInvitation(event) {
+            event.stopPropagation(); 
+            const envelopeScreen = document.getElementById('envelope-screen');
+            const mainInvitation = document.getElementById('main-invitation');
+            envelopeScreen.style.transform = "scale(0.9)";
+            envelopeScreen.style.opacity = "0";
+            setTimeout(() => {
+                envelopeScreen.style.display = 'none'; 
+                mainInvitation.style.display = 'block'; 
+                setTimeout(() => { mainInvitation.classList.add('show-invitation'); }, 50);
+            }, 800); 
+        }
+
+        function openTab(tabName) {
+            let contents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < contents.length; i++) { contents[i].classList.remove("active"); }
+            let buttons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < buttons.length; i++) { buttons[i].classList.remove("active"); }
+            document.getElementById(tabName).classList.add("active");
+            event.currentTarget.classList.add("active");
+        }
+
+        const countDownDate = new Date("Mar 28, 2026 18:00:00").getTime();
+        setInterval(function() {
+            const now = new Date().getTime();
+            const distance = countDownDate - now;
+            document.getElementById("days").innerHTML = Math.floor(distance / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+            document.getElementById("hours").innerHTML = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+            document.getElementById("minutes").innerHTML = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+            document.getElementById("seconds").innerHTML = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
+        }, 1000);
+
+        const sparklesContainer = document.getElementById("sparkles-container");
+        function createSparkle() {
+            const sparkle = document.createElement("div");
+            sparkle.classList.add("sparkle");
+            sparkle.style.left = Math.random() * 100 + "vw";
+            sparkle.style.top = Math.random() * 100 + "vh";
+            
+            const size = Math.random() * 4 + 2; 
+            sparkle.style.width = size + "px";
+            sparkle.style.height = size + "px";
+            
+            const duration = Math.random() * 3 + 2;
+            sparkle.style.animationDuration = duration + "s";
+            
+            sparklesContainer.appendChild(sparkle);
+            setTimeout(() => { sparkle.remove(); }, duration * 1000);
+        }
+        setInterval(createSparkle, 300);
+
+        const leavesContainer = document.getElementById("leaves-container");
+        function createHeart() {
+            const heart = document.createElement("div");
+            heart.classList.add("heart");
+            heart.style.left = Math.random() * 100 + "vw";
+            const fallDuration = Math.random() * 5 + 4;
+            heart.style.animationDuration = fallDuration + "s";
+            const scale = Math.random() * 0.6 + 0.4;
+            heart.style.setProperty('--scale', scale);
+            leavesContainer.appendChild(heart);
+            setTimeout(() => { heart.remove(); }, fallDuration * 1000);
+        }
+        setInterval(createHeart, 450); 
+    </script>
+</body>
+</html>
